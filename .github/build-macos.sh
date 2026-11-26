@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds PhotoSheet.app and zips it into dist/. Needs `pip install . pyinstaller` first (a regular install).
+# Builds PhotoSheet.app and packs it into a DMG into dist/. Needs `pip install . pyinstaller` first (a regular install).
 # PyInstaller's one-file mode is deprecated for macOS apps, so this builds a normal .app bundle.
 set -euo pipefail
 
@@ -20,5 +20,9 @@ plist=dist/PhotoSheet.app/Contents/Info.plist
 	-c "Add :CFBundleDocumentTypes:0:CFBundleTypeExtensions:0 string phs" "$plist"
 codesign --force --deep --sign - dist/PhotoSheet.app   # the plist edit invalidates PyInstaller's ad-hoc signature
 
-# ditto keeps the bundle's symlinks and permissions, which plain zip would break.
-ditto -c -k --keepParent dist/PhotoSheet.app "dist/photosheet-v$version-macos.zip"
+# A DMG with an Applications shortcut: the user drags the app across. ditto keeps the bundle's symlinks and permissions.
+stage=$(mktemp -d)
+ditto dist/PhotoSheet.app "$stage/PhotoSheet.app"
+ln -s /Applications "$stage/Applications"
+hdiutil create -volname PhotoSheet -srcfolder "$stage" -ov -format UDZO "dist/photosheet-v$version-macos-$(uname -m).dmg"
+rm -rf "$stage"

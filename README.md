@@ -122,7 +122,7 @@ Without installing, run it straight from the source tree: `make run`.
 | -------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Windows  | `photosheet-vX.Y.Z.exe`                                                                                                    |
 | Linux    | `photosheet-vX.Y.Z` (built on a recent Ubuntu, so it needs a similarly recent distribution)                                |
-| macOS    | `photosheet-vX.Y.Z-macos.zip`, an Apple-silicon app that is not code-signed: right-click it and choose Open the first time |
+| macOS    | `photosheet-vX.Y.Z-macos-arm64.dmg` (Apple silicon) or `-macos-x86_64.dmg` (Intel); the app is not code-signed: right-click it and choose Open the first time |
 
 ## Command line
 

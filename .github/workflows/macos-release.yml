@@ -17,7 +17,13 @@ permissions:
 
 jobs:
   macos-build-and-deploy:
-    runs-on: macos-latest
+    # macos-latest is Apple Silicon only; the Intel runner builds the x86_64 app.
+    strategy:
+      matrix:
+        include:
+          - {runner: macos-latest, arch: arm64}
+          - {runner: macos-15-intel, arch: x86_64}
+    runs-on: ${{ matrix.runner }}
     steps:
     - name: 'Checkout GitHub Action'
       uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -51,15 +57,15 @@ jobs:
       if: always()
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: selftest-macos
+        name: selftest-macos-${{ matrix.arch }}
         path: selftest.txt
         if-no-files-found: ignore
 
     - name: 'Upload artifacts'
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: photosheet-macos
-        path: dist/photosheet-v*-macos.zip
+        name: photosheet-macos-${{ matrix.arch }}
+        path: dist/photosheet-v*-macos-*.dmg
 
     - name: 'Extract tag message'
       if: startsWith(github.ref, 'refs/tags/')
@@ -77,4 +83,4 @@ jobs:
         token: "${{ secrets.GITHUB_TOKEN }}"
         body_path: /tmp/release_body.md
         files: |
-          dist/photosheet-v*-macos.zip
+          dist/photosheet-v*-macos-*.dmg
